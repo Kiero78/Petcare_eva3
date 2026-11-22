@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PetCare Cloud - Frontend Desacoplado (AWS + DRF + JWT)</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- BARRA SUPERIOR -->
+  <header class="navbar">
+    <div class="nav-brand">
+      <i class="fa-solid fa-paw brand-icon"></i>
+      <div>
+        <span class="brand-title">PetCare Cloud</span>
+        <span class="brand-subtitle">Frontend Desacoplado • Evaluación N°4 AWS</span>
+      </div>
+    </div>
+
+    <!-- SELECTOR DE GATEWAY / BACKEND -->
+    <div class="api-switcher">
+      <label for="apiBaseUrl"><i class="fa-solid fa-network-wired"></i> Endpoint:</label>
+      <select id="apiBaseUrl" onchange="cambiarEndpoint()">
+        <option value="http://127.0.0.1:8000">Backend Local (http://127.0.0.1:8000)</option>
+        <option value="http://localhost:8000">Backend Local (http://localhost:8000)</option>
+        <option value="custom">Personalizado (EC2 / API Gateway)...</option>
+      </select>
+      <input type="text" id="customApiUrl" class="hidden" placeholder="https://api-id.execute-api.us-east-1.amazonaws.com" />
+    </div>
+
+    <!-- ESTADO DE SESIÓN -->
+    <div class="nav-user">
+      <div id="userInfo" class="user-info hidden">
+        <span class="badge badge-role" id="userRoleBadge">ADMIN</span>
+        <span id="userName">Admin</span>
+        <button class="btn btn-sm btn-outline-danger" onclick="logout()">
+          <i class="fa-solid fa-right-from-bracket"></i> Salir
+        </button>
+      </div>
+      <div id="noAuthInfo">
+        <span class="badge badge-warning"><i class="fa-solid fa-lock"></i> No Autenticado</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- PANEL DE ALERTA DE ARQUITECTURA -->
+    <div class="arch-banner">
+      <div class="arch-badge"><i class="fa-brands fa-aws"></i> Arquitectura AWS Desacoplada</div>
+      <p>
+        Este frontend opera de manera 100% independiente en una instancia <strong>EC2 Frontend (Nginx)</strong>, comunicándose mediante 
+        <strong>JSON y JWT</strong> con el <strong>EC2 Backend (DRF)</strong> a través de <strong>Amazon API Gateway</strong> y persistiendo datos en <strong>Amazon RDS PostgreSQL</strong>.
+      </p>
+    </div>
+
+    <div class="grid-layout">
+      <!-- COLUMNA IZQUIERDA: CONTROLES, LOGIN Y OPERACIONES CRUD -->
+      <main class="main-column">
+        <!-- SECCIÓN 1: LOGIN JWT -->
+        <section class="card" id="loginCard">
+          <div class="card-header">
+            <h3><i class="fa-solid fa-key"></i> 1. Autenticación JWT (SimpleJWT)</h3>
+            <span class="badge badge-info">Criterio P4</span>
+          </div>
+          <div class="card-body">
+            <p class="text-muted">Inicia sesión con credenciales precargadas para obtener un <code>Bearer JWT</code> token.</p>
+            <div class="quick-credentials">
+              <span>Probar rápido:</span>
+              <button class="btn btn-xs btn-light" onclick="cargarCredenciales('admin', 'admin1234')">Admin</button>
+              <button class="btn btn-xs btn-light" onclick="cargarCredenciales('dr_perez', 'vet1234')">Dr. Pérez (Vet)</button>
+              <button class="btn btn-xs btn-light" onclick="cargarCredenciales('recepcion', 'recep1234')">Recepción</button>
+            </div>
+            <form id="formLogin" onsubmit="handleLogin(event)">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="loginUser">Usuario</label>
+                  <input type="text" id="loginUser" required placeholder="admin" value="admin">
+                </div>
+                <div class="form-group">
+                  <label for="loginPass">Contraseña</label>
+                  <input type="password" id="loginPass" required placeholder="••••••••" value="admin1234">
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary" id="btnLogin">
+                <i class="fa-solid fa-right-to-bracket"></i> Obtener Token JWT (/api/auth/login/)
+              </button>
+            </form>
+
+            <div id="tokenDetails" class="token-box hidden">
+              <div class="token-header">
+                <strong><i class="fa-solid fa-shield-halved"></i> Access Token (JWT Bearer):</strong>
+                <button class="btn btn-xs btn-link" onclick="copiarToken()">Copiar</button>
+              </div>
+              <code id="accessTokenDisplay"></code>
+              <div class="token-meta" id="tokenPayloadDisplay"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECCIÓN 2: OPERACIONES CRUD EN TIEMPO REAL (TUTORES) -->
+        <section class="card">
+          <div class="card-header">
+            <h3><i class="fa-solid fa-user-doctor"></i> 2. Demostración CRUD (Tutores en RDS PostgreSQL)</h3>
+            <span class="badge badge-success">Criterio P1 & P2</span>
+          </div>
+          <div class="card-body">
+            <p class="text-muted">Demostración de 1 minuto para la defensa: creación, validación de RUT Módulo 11 y persistencia real.</p>
+            
+            <form id="formTutor" onsubmit="handleCrearTutor(event)">
+              <div class="form-grid-3">
+                <div class="form-group">
+                  <label for="tutorNombres">Nombres *</label>
+                  <input type="text" id="tutorNombres" required placeholder="Constanza">
+                </div>
+                <div class="form-group">
+                  <label for="tutorApellidos">Apellidos *</label>
+                  <input type="text" id="tutorApellidos" required placeholder="Navarro">
+                </div>
+                <div class="form-group">
+                  <label for="tutorRut">RUT Chileno (Módulo 11) *</label>
+                  <input type="text" id="tutorRut" required placeholder="14.234.567-6">
+                </div>
+              </div>
+              <div class="form-grid-3">
+                <div class="form-group">
+                  <label for="tutorCorreo">Correo Electrónico *</label>
+                  <input type="email" id="tutorCorreo" required placeholder="constanza.navarro@gmail.com">
+                </div>
+                <div class="form-group">
+                  <label for="tutorTelefono">Teléfono Contacto *</label>
+                  <input type="text" id="tutorTelefono" required placeholder="+56912345678">
+                </div>
+                <div class="form-group">
+                  <label for="tutorComuna">Comuna</label>
+                  <input type="text" id="tutorComuna" placeholder="Providencia">
+                </div>
+              </div>
+              <div class="action-buttons">
+                <button type="submit" class="btn btn-success">
+                  <i class="fa-solid fa-plus-circle"></i> Crear Tutor en RDS (POST /api/tutores/)
+                </button>
+                <button type="button" class="btn btn-info" onclick="cargarTutores()">
+                  <i class="fa-solid fa-rotate"></i> Listar Tutores (GET /api/tutores/)
+                </button>
+              </div>
+            </form>
+
+            <div class="table-responsive">
+              <table class="table" id="tablaTutores">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>RUT</th>
+                    <th>Nombre Completo</th>
+                    <th>Correo</th>
+                    <th>Teléfono</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="tbodyTutores">
+                  <tr>
+                    <td colspan="6" class="text-center text-muted">Haz clic en "Listar Tutores" para cargar datos desde PostgreSQL.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECCIÓN 3: PRUEBA DE RATE LIMITING / THROTTLING -->
+        <section class="card">
+          <div class="card-header">
+            <h3><i class="fa-solid fa-gauge-high"></i> 3. Comprobación de Rate Limiting (Amazon API Gateway)</h3>
+            <span class="badge badge-warning">Criterio P6</span>
+          </div>
+          <div class="card-body">
+            <p class="text-muted">
+              El documento exige: <em>"debe demostrar el rate limit, no solo el acceso a una URL directa a EC2... por ejemplo, tasa de 2 req/s y capacidad de ráfaga de 5 req"</em>.
+            </p>
+            <div class="rate-limit-box">
+              <button class="btn btn-danger btn-lg" onclick="probarRateLimit()">
+                <i class="fa-solid fa-bolt"></i> Ejecutar Ráfaga de 8 Solicitudes Simultáneas
+              </button>
+              <div id="rateLimitResults" class="rate-results">
+                <span class="text-muted">Presiona el botón para disparar ráfaga y verificar respuesta <code>HTTP 429 Too Many Requests</code>.</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- COLUMNA DERECHA: CONSOLA DE INSPECCIÓN HTTP / JSON EN VIVO -->
+      <aside class="sidebar-column">
+        <div class="card terminal-card">
+          <div class="card-header terminal-header">
+            <h3><i class="fa-solid fa-terminal"></i> Monitor de Tráfico HTTP / JSON</h3>
+            <button class="btn btn-xs btn-outline-light" onclick="limpiarConsola()">Limpiar</button>
+          </div>
+          <div class="card-body terminal-body">
+            <div class="traffic-meta">
+              <div><strong>Última Petición:</strong> <span id="lastHttpMethod" class="badge badge-secondary">-</span></div>
+              <div><strong>Estado HTTP:</strong> <span id="lastHttpStatus" class="badge badge-secondary">-</span></div>
+              <div><strong>Latencia:</strong> <span id="lastLatency">0 ms</span></div>
+            </div>
+
+            <div class="terminal-section">
+              <div class="terminal-subtitle">Cabeceras y URL:</div>
+              <pre id="trafficHeaders">Esperando solicitud...</pre>
+            </div>
+
+            <div class="terminal-section">
+              <div class="terminal-subtitle">Cuerpo Enviado (Request Payload JSON):</div>
+              <pre id="trafficRequestPayload">{}</pre>
+            </div>
+
+            <div class="terminal-section">
+              <div class="terminal-subtitle">Respuesta del Backend / API Gateway (Response JSON):</div>
+              <pre id="trafficResponsePayload">{}</pre>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>PetCare Cloud • Proyecto Evaluativo Backend N°4 • Universidad Tecnológica de Chile INACAP</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
+

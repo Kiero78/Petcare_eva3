@@ -83,7 +83,7 @@ class PetCareAPITestCase(TestCase):
         payload = {
             "nombres": "María",
             "apellidos": "González",
-            "rut": "14.234.567-2",
+            "rut": "14.234.567-6",
             "correo": "maria.gonzalez@test.cl",
             "telefono_principal": "+56987654321",
             "direccion": "Los Leones 450",
@@ -92,14 +92,14 @@ class PetCareAPITestCase(TestCase):
         }
         response = self.client.post('/api/tutores/', payload, format='json')
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
-        self.assertEqual(response.data['rut'], '14.234.567-2')
+        self.assertEqual(response.data['rut'], '14.234.567-6')
 
     def test_rechazar_tutor_rut_invalido(self):
         """Verifica que el serializer rechace un RUT chileno con dígito verificador incorrecto."""
         payload = {
             "nombres": "Pedro",
             "apellidos": "Erroneo",
-            "rut": "14.234.567-9",  # DV erróneo (debería ser 2)
+            "rut": "14.234.567-9",  # DV erróneo (el calculado es 6)
             "correo": "pedro@test.cl",
             "telefono_principal": "+56911112222",
             "direccion": "Calle Falsa 123",

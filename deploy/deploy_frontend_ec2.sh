@@ -16,8 +16,9 @@ FRONTEND_DIR="/home/ubuntu/petcare_frontend"
 sudo apt update -y
 sudo apt install -y nginx curl git
 
-# 2. Preparación del directorio web
-sudo mkdir -p "$FRONTEND_DIR"
+# 2. Preparación del directorio web y despliegue del Frontend
+sudo mkdir -p "$FRONTEND_DIR/dist"
+sudo cp -r frontend/* "$FRONTEND_DIR/dist/"
 sudo chown -R ubuntu:ubuntu "$FRONTEND_DIR"
 
 # 3. Configuración de Nginx para servir el Frontend y enrutar la API
