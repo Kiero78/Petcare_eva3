@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 from django.utils import timezone
 from django.db import connection
 from rest_framework import viewsets, permissions, filters, status
@@ -6,11 +7,16 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework_simplejwt.views import TokenObtainPairView
+=======
+from rest_framework import viewsets, permissions, filters
+from django_filters.rest_framework import DjangoFilterBackend
+>>>>>>> b21a09ddb135b86d4719ca97b4778cbc56c0a286
 
 from apps.clientes.models import Tutor, Mascota, Especie, Raza
 from apps.citas.models import Cita, HorarioDisponibilidad
 from apps.fichas.models import FichaClinica, AtencionClinica, RecetaMedica, ExamenClinico
 from apps.recordatorios.models import TipoVacuna, RegistroVacunacion, Recordatorio
+<<<<<<< HEAD
 from apps.usuarios.models import PerfilUsuario
 
 from .serializers import (
@@ -388,12 +394,58 @@ class RegistroVacunacionViewSet(viewsets.ModelViewSet):
             serializer.save(veterinario=user)
         else:
             serializer.save()
+=======
+
+from .serializers import (
+    TutorSerializer, MascotaSerializer, EspecieSerializer, RazaSerializer,
+    CitaSerializer, FichaClinicaSerializer, AtencionClinicaSerializer,
+    RecetaMedicaSerializer, ExamenClinicoSerializer,
+    RecordatorioSerializer, RegistroVacunacionSerializer
+)
+
+
+class TutorViewSet(viewsets.ModelViewSet):
+    queryset = Tutor.objects.all().prefetch_related('mascotas')
+    serializer_class = TutorSerializer
+    permission_classes = [permissions.IsAuthenticated]
+    filter_backends = [filters.SearchFilter]
+    search_fields = ['rut', 'nombres', 'apellidos', 'telefono_principal', 'correo']
+
+
+class MascotaViewSet(viewsets.ModelViewSet):
+    queryset = Mascota.objects.all().select_related('tutor', 'especie', 'raza')
+    serializer_class = MascotaSerializer
+    permission_classes = [permissions.IsAuthenticated]
+    filter_backends = [filters.SearchFilter]
+    search_fields = ['nombre', 'numero_microchip', 'tutor__nombres', 'tutor__apellidos', 'tutor__rut']
+
+
+class CitaViewSet(viewsets.ModelViewSet):
+    queryset = Cita.objects.all().select_related('tutor', 'mascota', 'veterinario')
+    serializer_class = CitaSerializer
+    permission_classes = [permissions.IsAuthenticated]
+    filter_backends = [filters.SearchFilter]
+    search_fields = ['mascota__nombre', 'tutor__nombres', 'tutor__apellidos', 'motivo']
+
+
+class FichaClinicaViewSet(viewsets.ReadOnlyModelViewSet):
+    queryset = FichaClinica.objects.all().select_related('mascota').prefetch_related('atenciones__recetas', 'atenciones__examenes')
+    serializer_class = FichaClinicaSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+
+class AtencionClinicaViewSet(viewsets.ModelViewSet):
+    queryset = AtencionClinica.objects.all().select_related('ficha__mascota', 'veterinario')
+    serializer_class = AtencionClinicaSerializer
+    permission_classes = [permissions.IsAuthenticated]
+>>>>>>> b21a09ddb135b86d4719ca97b4778cbc56c0a286
 
 
 class RecordatorioViewSet(viewsets.ModelViewSet):
     queryset = Recordatorio.objects.all().select_related('mascota', 'tutor')
     serializer_class = RecordatorioSerializer
     permission_classes = [permissions.IsAuthenticated]
+<<<<<<< HEAD
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     search_fields = ['titulo', 'descripcion', 'mascota__nombre', 'tutor__nombres', 'tutor__apellidos']
     filterset_fields = ['tipo', 'estado', 'medio_envio', 'tutor', 'mascota']
@@ -410,3 +462,13 @@ class RecordatorioViewSet(viewsets.ModelViewSet):
             "mensaje": f"Recordatorio '{rec.titulo}' marcado como enviado.",
             "recordatorio": self.get_serializer(rec).data
         })
+=======
+    filter_backends = [filters.SearchFilter]
+    search_fields = ['titulo', 'descripcion', 'mascota__nombre', 'tutor__nombres', 'tutor__apellidos']
+
+
+class RegistroVacunacionViewSet(viewsets.ModelViewSet):
+    queryset = RegistroVacunacion.objects.all().select_related('mascota', 'tipo_vacuna', 'veterinario')
+    serializer_class = RegistroVacunacionSerializer
+    permission_classes = [permissions.IsAuthenticated]
+>>>>>>> b21a09ddb135b86d4719ca97b4778cbc56c0a286

@@ -1,5 +1,6 @@
 # 🐾 PetCare - Sistema de Gestión de Citas y Fichas Médicas para Veterinaria
 
+<<<<<<< HEAD
 **Evaluación Parcial N°4: Arquitectura en la Nube y Servicios Web Desacoplados**  
 **Carrera:** Ingeniería / Analista Programador - INACAP  
 **Docente:** Marcelo Alvarado Aravena  
@@ -20,6 +21,25 @@ El sistema ha sido refactorizado y ampliado desde una arquitectura monolítica h
 5. **Almacenamiento de Archivos (Amazon S3):** Bucket para estáticos y adjuntos clínicos (exámenes de laboratorio y fotos).
 
 > 📘 **Guía de Despliegue en AWS detallada:** Ver [deploy/aws_architecture_guide.md](file:///C:/Users/vicen/.gemini/antigravity/scratch/Petcare_eva3/deploy/aws_architecture_guide.md).  
+=======
+**Evaluación Parcial N°3: Desarrollo Backend**  
+**Carrera:** Ingeniería / Analista Programador - INACAP  
+**Docente:** Marcelo Alvarado Aravena  
+**Ponderación:** 30% de la nota final (60% Proyecto Práctico y Defensa en Vivo)  
+**Estudiante:** Vicente  
+
+---
+
+## 🌐 Enlace de Despliegue en AWS Cloud
+
+> 🚀 **IP Pública de Acceso (AWS EC2):**  
+> `http://100.61.197.31/`  
+> *(Reemplazar con la IP asignada por AWS Academy al iniciar la instancia EC2)*  
+>  
+> - **Aplicación Web Principal:** `http://100.61.197.31/`  
+> - **Panel Django Admin:** `http://100.61.197.31/admin/`  
+> - **API REST DRF:** `http://100.61.197.31/api/`  
+>>>>>>> b21a09ddb135b86d4719ca97b4778cbc56c0a286
 
 ---
 
@@ -218,6 +238,7 @@ python manage.py enviar_recordatorios --dias 5
 | **3. Operaciones CRUD y Reglas del Caso (20 pts)** | **Excelente (100%)** | Implementación completa de las 4 funcionalidades clave: CRUD de Tutores y Mascotas, Calendario dinámico con validación de no-solapamiento, Ficha clínica digital con recetas imprimibles, y módulo preventivo de vacunación. |
 | **4. Seguridad, Sesiones y Apoyo de IA (20 pts)** | **Excelente (100%)** | Autenticación con decoradores de rol (`VETERINARIO`, `RECEPCIONISTA`, `ADMIN`), protección CSRF, control de sesiones y archivo de evidencia **`prompts_ia.md`** exhaustivo y estructurado. |
 | **5. Despliegue en AWS EC2 y Defensa en Vivo (20 pts)** | **Excelente (100%)** | Infraestructura en AWS EC2 con Nginx + Gunicorn + PostgreSQL funcional, script `deploy_ec2.sh` automatizado y datos semilla (`seed_data`) para demostración fluida en vivo. |
+<<<<<<< HEAD
 
 ---
 
@@ -248,3 +269,5 @@ Todos los endpoints soportan `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, paginació
 python manage.py test apps.api
 ```
 Verifica la creación de tutores con RUT válido/inválido, mascotas con validación biológica, prevención estricta de solapamiento de citas médicas y el registro de atenciones con actualización de peso.
+=======
+>>>>>>> b21a09ddb135b86d4719ca97b4778cbc56c0a286

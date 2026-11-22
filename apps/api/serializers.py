@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 from datetime import date, datetime, timedelta
 from decimal import Decimal
 from django.contrib.auth.models import User
@@ -6,10 +7,14 @@ from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
 from apps.usuarios.models import PerfilUsuario
+=======
+from rest_framework import serializers
+>>>>>>> b21a09ddb135b86d4719ca97b4778cbc56c0a286
 from apps.clientes.models import Tutor, Mascota, Especie, Raza
 from apps.citas.models import Cita, HorarioDisponibilidad
 from apps.fichas.models import FichaClinica, AtencionClinica, RecetaMedica, ExamenClinico
 from apps.recordatorios.models import TipoVacuna, RegistroVacunacion, Recordatorio
+<<<<<<< HEAD
 from .validators import validar_rut_chileno, validar_fecha_no_futura, validar_telefono_chileno
 
 
@@ -94,6 +99,21 @@ class EspecieSerializer(serializers.ModelSerializer):
         if not value or not value.strip():
             raise serializers.ValidationError("El nombre de la especie es obligatorio.")
         return value.strip().capitalize()
+=======
+from django.contrib.auth.models import User
+
+
+class UserSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ['id', 'username', 'first_name', 'last_name', 'email']
+
+
+class EspecieSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Especie
+        fields = '__all__'
+>>>>>>> b21a09ddb135b86d4719ca97b4778cbc56c0a286
 
 
 class RazaSerializer(serializers.ModelSerializer):
@@ -103,6 +123,7 @@ class RazaSerializer(serializers.ModelSerializer):
         model = Raza
         fields = ['id', 'especie', 'especie_nombre', 'nombre']
 
+<<<<<<< HEAD
     def validate_nombre(self, value):
         if not value or not value.strip():
             raise serializers.ValidationError("El nombre de la raza es obligatorio.")
@@ -169,18 +190,24 @@ class TutorSerializer(serializers.ModelSerializer):
 # ============================================================================
 # 4. ENTIDAD: MASCOTAS
 # ============================================================================
+=======
+>>>>>>> b21a09ddb135b86d4719ca97b4778cbc56c0a286
 
 class MascotaSerializer(serializers.ModelSerializer):
     especie_nombre = serializers.ReadOnlyField(source='especie.nombre')
     raza_nombre = serializers.ReadOnlyField(source='raza.nombre')
     tutor_nombre = serializers.ReadOnlyField(source='tutor.nombre_completo')
+<<<<<<< HEAD
     tutor_rut = serializers.ReadOnlyField(source='tutor.rut')
     sexo_display = serializers.CharField(source='get_sexo_display', read_only=True)
+=======
+>>>>>>> b21a09ddb135b86d4719ca97b4778cbc56c0a286
     edad_texto = serializers.ReadOnlyField(source='edad')
 
     class Meta:
         model = Mascota
         fields = [
+<<<<<<< HEAD
             'id', 'tutor', 'tutor_nombre', 'tutor_rut',
             'nombre', 'especie', 'especie_nombre',
             'raza', 'raza_nombre', 'sexo', 'sexo_display',
@@ -239,20 +266,44 @@ class MascotaSerializer(serializers.ModelSerializer):
 # ============================================================================
 # 5. ENTIDAD: CITAS MÉDICAS (CON PREVENCIÓN DE SOLAPAMIENTO)
 # ============================================================================
+=======
+            'id', 'tutor', 'tutor_nombre', 'nombre', 'especie', 'especie_nombre',
+            'raza', 'raza_nombre', 'sexo', 'esterilizado', 'fecha_nacimiento',
+            'edad_texto', 'color', 'numero_microchip', 'peso_actual_kg',
+            'alergias_conocidas', 'condiciones_preexistentes', 'fallecido'
+        ]
+
+
+class TutorSerializer(serializers.ModelSerializer):
+    mascotas = MascotaSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = Tutor
+        fields = [
+            'id', 'rut', 'nombres', 'apellidos', 'nombre_completo',
+            'correo', 'telefono_principal', 'telefono_secundario',
+            'direccion', 'comuna', 'activo', 'observaciones', 'mascotas'
+        ]
+
+>>>>>>> b21a09ddb135b86d4719ca97b4778cbc56c0a286
 
 class CitaSerializer(serializers.ModelSerializer):
     tutor_nombre = serializers.ReadOnlyField(source='tutor.nombre_completo')
     mascota_nombre = serializers.ReadOnlyField(source='mascota.nombre')
     veterinario_nombre = serializers.ReadOnlyField(source='veterinario.get_full_name')
+<<<<<<< HEAD
     tipo_cita_display = serializers.CharField(source='get_tipo_cita_display', read_only=True)
     estado_display = serializers.CharField(source='get_estado_display', read_only=True)
     creado_por_nombre = serializers.ReadOnlyField(source='creado_por.get_full_name')
+=======
+>>>>>>> b21a09ddb135b86d4719ca97b4778cbc56c0a286
 
     class Meta:
         model = Cita
         fields = [
             'id', 'tutor', 'tutor_nombre', 'mascota', 'mascota_nombre',
             'veterinario', 'veterinario_nombre', 'fecha', 'hora_inicio',
+<<<<<<< HEAD
             'hora_fin', 'tipo_cita', 'tipo_cita_display', 'estado', 'estado_display',
             'motivo', 'observaciones', 'creado_por', 'creado_por_nombre',
             'fecha_creacion', 'fecha_modificacion'
@@ -377,12 +428,60 @@ class ExamenClinicoSerializer(serializers.ModelSerializer):
                 "fecha_resultado": "La fecha del resultado no puede ser anterior a la fecha de solicitud."
             })
         return attrs
+=======
+            'hora_fin', 'tipo_cita', 'estado', 'motivo', 'observaciones'
+        ]
+
+    def validate(self, attrs):
+        # Validación de solapamiento en DRF
+        hora_inicio = attrs.get('hora_inicio')
+        hora_fin = attrs.get('hora_fin')
+        fecha = attrs.get('fecha')
+        veterinario = attrs.get('veterinario')
+
+        if hora_inicio and hora_fin and hora_inicio >= hora_fin:
+            raise serializers.ValidationError({"hora_fin": "La hora de fin debe ser mayor a la hora de inicio."})
+
+        # Consulta de solapamiento
+        instancia_id = self.instance.id if self.instance else None
+        solapadas = Cita.objects.filter(
+            veterinario=veterinario,
+            fecha=fecha
+        ).exclude(estado='CANCELADA').filter(
+            hora_inicio__lt=hora_fin,
+            hora_fin__gt=hora_inicio
+        )
+        if instancia_id:
+            solapadas = solapadas.exclude(id=instancia_id)
+
+        if solapadas.exists():
+            conflicto = solapadas.first()
+            raise serializers.ValidationError({
+                "non_field_errors": [
+                    f"Conflicto de horario: El veterinario ya tiene la Cita #{conflicto.id} ({conflicto.mascota.nombre}) de {conflicto.hora_inicio} a {conflicto.hora_fin}."
+                ]
+            })
+        return attrs
+
+
+class RecetaMedicaSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = RecetaMedica
+        fields = '__all__'
+
+
+class ExamenClinicoSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ExamenClinico
+        fields = '__all__'
+>>>>>>> b21a09ddb135b86d4719ca97b4778cbc56c0a286
 
 
 class AtencionClinicaSerializer(serializers.ModelSerializer):
     recetas = RecetaMedicaSerializer(many=True, read_only=True)
     examenes = ExamenClinicoSerializer(many=True, read_only=True)
     veterinario_nombre = serializers.ReadOnlyField(source='veterinario.get_full_name')
+<<<<<<< HEAD
     mascota_nombre = serializers.ReadOnlyField(source='ficha.mascota.nombre')
     numero_ficha = serializers.ReadOnlyField(source='ficha.numero_ficha')
     mucosas_display = serializers.CharField(source='get_mucosas_display', read_only=True)
@@ -430,11 +529,18 @@ class AtencionClinicaSerializer(serializers.ModelSerializer):
                 "cita": f"La cita #{cita.id} corresponde a la mascota '{cita.mascota.nombre}', la cual no coincide con la ficha clínica de '{ficha.mascota.nombre}'."
             })
         return attrs
+=======
+
+    class Meta:
+        model = AtencionClinica
+        fields = '__all__'
+>>>>>>> b21a09ddb135b86d4719ca97b4778cbc56c0a286
 
 
 class FichaClinicaSerializer(serializers.ModelSerializer):
     atenciones = AtencionClinicaSerializer(many=True, read_only=True)
     mascota_nombre = serializers.ReadOnlyField(source='mascota.nombre')
+<<<<<<< HEAD
     mascota_especie = serializers.ReadOnlyField(source='mascota.especie.nombre')
     tutor_nombre = serializers.ReadOnlyField(source='mascota.tutor.nombre_completo')
     total_atenciones = serializers.SerializerMethodField()
@@ -512,19 +618,29 @@ class RegistroVacunacionSerializer(serializers.ModelSerializer):
             })
 
         return attrs
+=======
+
+    class Meta:
+        model = FichaClinica
+        fields = '__all__'
+>>>>>>> b21a09ddb135b86d4719ca97b4778cbc56c0a286
 
 
 class RecordatorioSerializer(serializers.ModelSerializer):
     mascota_nombre = serializers.ReadOnlyField(source='mascota.nombre')
     tutor_nombre = serializers.ReadOnlyField(source='tutor.nombre_completo')
+<<<<<<< HEAD
     tipo_display = serializers.CharField(source='get_tipo_display', read_only=True)
     estado_display = serializers.CharField(source='get_estado_display', read_only=True)
     medio_envio_display = serializers.CharField(source='get_medio_envio_display', read_only=True)
+=======
+>>>>>>> b21a09ddb135b86d4719ca97b4778cbc56c0a286
     esta_vencido = serializers.ReadOnlyField()
     dias_restantes = serializers.ReadOnlyField()
 
     class Meta:
         model = Recordatorio
+<<<<<<< HEAD
         fields = [
             'id', 'mascota', 'mascota_nombre', 'tutor', 'tutor_nombre',
             'tipo', 'tipo_display', 'titulo', 'descripcion',
@@ -541,3 +657,15 @@ class RecordatorioSerializer(serializers.ModelSerializer):
                 "tutor": f"La mascota '{mascota.nombre}' pertenece a '{mascota.tutor.nombre_completo}', no a '{tutor.nombre_completo}'."
             })
         return attrs
+=======
+        fields = '__all__'
+
+
+class RegistroVacunacionSerializer(serializers.ModelSerializer):
+    vacuna_nombre = serializers.ReadOnlyField(source='tipo_vacuna.nombre')
+    mascota_nombre = serializers.ReadOnlyField(source='mascota.nombre')
+
+    class Meta:
+        model = RegistroVacunacion
+        fields = '__all__'
+>>>>>>> b21a09ddb135b86d4719ca97b4778cbc56c0a286
