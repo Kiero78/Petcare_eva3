@@ -1,18 +1,11 @@
 """
 Django settings for petcare_core project.
-<<<<<<< HEAD
 Evaluación Parcial N°4 - PetCare Arquitectura Distribuida en AWS
 (Backend DRF, RDS PostgreSQL, Amazon S3, API Gateway, JWT)
 """
 
 import os
 from datetime import timedelta
-=======
-Evaluación Parcial N°3 - PetCare Backend
-"""
-
-import os
->>>>>>> b21a09ddb135b86d4719ca97b4778cbc56c0a286
 from pathlib import Path
 
 # Cargar variables de entorno desde .env
@@ -31,11 +24,7 @@ except ImportError:
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-<<<<<<< HEAD
 SECRET_KEY = os.getenv('SECRET_KEY', 'petcare-distributed-aws-secret-key-eval4-2026')
-=======
-SECRET_KEY = os.getenv('SECRET_KEY', 'petcare-default-insecure-secret-key-eval3')
->>>>>>> b21a09ddb135b86d4719ca97b4778cbc56c0a286
 DEBUG = os.getenv('DEBUG', 'True') == 'True'
 
 ALLOWED_HOSTS = [host.strip() for host in os.getenv('ALLOWED_HOSTS', '*').split(',') if host.strip()]
@@ -51,13 +40,9 @@ INSTALLED_APPS = [
 
     # Librerías de terceros
     'rest_framework',
-<<<<<<< HEAD
     'rest_framework_simplejwt',
     'corsheaders',
     'django_filters',
-=======
-    'corsheaders',
->>>>>>> b21a09ddb135b86d4719ca97b4778cbc56c0a286
 
     # Apps del dominio PetCare
     'apps.usuarios.apps.UsuariosConfig',
@@ -68,14 +53,11 @@ INSTALLED_APPS = [
     'apps.api.apps.ApiConfig',
 ]
 
-<<<<<<< HEAD
 # Soporte opcional para django-storages en caso de usar S3
 USE_S3 = os.getenv('USE_S3', 'False') == 'True'
 if USE_S3:
     INSTALLED_APPS.insert(INSTALLED_APPS.index('django.contrib.staticfiles'), 'storages')
 
-=======
->>>>>>> b21a09ddb135b86d4719ca97b4778cbc56c0a286
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'corsheaders.middleware.CorsMiddleware',
@@ -108,7 +90,6 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'petcare_core.wsgi.application'
 
-<<<<<<< HEAD
 # ============================================================================
 # BASE DE DATOS: AWS RDS PostgreSQL / SQLite local
 # ============================================================================
@@ -120,12 +101,6 @@ if USE_POSTGRES:
     if sslmode:
         db_options['sslmode'] = sslmode
 
-=======
-# Configuración de Base de Datos (PostgreSQL en EC2 / SQLite para desarrollo flexible)
-USE_POSTGRES = os.getenv('USE_POSTGRES', 'False') == 'True'
-
-if USE_POSTGRES:
->>>>>>> b21a09ddb135b86d4719ca97b4778cbc56c0a286
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.postgresql',
@@ -134,10 +109,7 @@ if USE_POSTGRES:
             'PASSWORD': os.getenv('DB_PASSWORD', 'postgres'),
             'HOST': os.getenv('DB_HOST', 'localhost'),
             'PORT': os.getenv('DB_PORT', '5432'),
-<<<<<<< HEAD
             'OPTIONS': db_options,
-=======
->>>>>>> b21a09ddb135b86d4719ca97b4778cbc56c0a286
         }
     }
 else:
@@ -171,10 +143,11 @@ TIME_ZONE = 'America/Santiago'
 USE_I18N = True
 USE_TZ = True
 
-<<<<<<< HEAD
 # ============================================================================
 # ALMACENAMIENTO: Amazon S3 / Almacenamiento Local
 # ============================================================================
+STATICFILES_DIRS = [BASE_DIR / 'static']
+
 if USE_S3:
     AWS_ACCESS_KEY_ID = os.getenv('AWS_ACCESS_KEY_ID')
     AWS_SECRET_ACCESS_KEY = os.getenv('AWS_SECRET_ACCESS_KEY')
@@ -183,7 +156,7 @@ if USE_S3:
     AWS_S3_CUSTOM_DOMAIN = os.getenv('AWS_S3_CUSTOM_DOMAIN', f'{AWS_STORAGE_BUCKET_NAME}.s3.amazonaws.com')
     AWS_DEFAULT_ACL = None
     AWS_S3_FILE_OVERWRITE = False
-    AWS_QUERYSTRING_AUTH = False
+    AWS_QUERYSTRING_AUTH = os.getenv('AWS_QUERYSTRING_AUTH', 'False') == 'True'
 
     STORAGES = {
         "default": {
@@ -196,7 +169,7 @@ if USE_S3:
             "BACKEND": "storages.backends.s3boto3.S3Boto3Storage",
             "OPTIONS": {
                 "location": "static",
-                "querystring_auth": False,
+                "querystring_auth": AWS_QUERYSTRING_AUTH,
             },
         },
     }
@@ -204,7 +177,6 @@ if USE_S3:
     MEDIA_URL = f'https://{AWS_S3_CUSTOM_DOMAIN}/media/'
 else:
     STATIC_URL = '/static/'
-    STATICFILES_DIRS = [BASE_DIR / 'static']
     STATIC_ROOT = BASE_DIR / 'staticfiles'
 
     MEDIA_URL = '/media/'
@@ -229,32 +201,10 @@ REST_FRAMEWORK = {
         'rest_framework.filters.SearchFilter',
         'rest_framework.filters.OrderingFilter',
     ],
-=======
-# Archivos Estáticos y Media
-STATIC_URL = '/static/'
-STATICFILES_DIRS = [BASE_DIR / 'static']
-STATIC_ROOT = BASE_DIR / 'staticfiles'
-
-MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR / 'media'
-
-DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
-
-# Django REST Framework
-REST_FRAMEWORK = {
-    'DEFAULT_PERMISSION_CLASSES': [
-        'rest_framework.permissions.IsAuthenticatedOrReadOnly',
-    ],
-    'DEFAULT_AUTHENTICATION_CLASSES': [
-        'rest_framework.authentication.SessionAuthentication',
-        'rest_framework.authentication.BasicAuthentication',
-    ],
->>>>>>> b21a09ddb135b86d4719ca97b4778cbc56c0a286
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
     'PAGE_SIZE': 15,
 }
 
-<<<<<<< HEAD
 SIMPLE_JWT = {
     'ACCESS_TOKEN_LIFETIME': timedelta(minutes=int(os.getenv('JWT_ACCESS_MINUTES', 60))),
     'REFRESH_TOKEN_LIFETIME': timedelta(days=int(os.getenv('JWT_REFRESH_DAYS', 7))),
@@ -298,14 +248,14 @@ SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = 'DENY'
 SECURE_BROWSER_XSS_FILTER = True
 
-=======
->>>>>>> b21a09ddb135b86d4719ca97b4778cbc56c0a286
 # Redirecciones de Autenticación
 LOGIN_URL = 'usuarios:login'
 LOGIN_REDIRECT_URL = 'dashboard'
 LOGOUT_REDIRECT_URL = 'usuarios:login'
-<<<<<<< HEAD
-=======
 
-CORS_ALLOW_ALL_ORIGINS = True
->>>>>>> b21a09ddb135b86d4719ca97b4778cbc56c0a286
+CSRF_TRUSTED_ORIGINS = [
+    'https://2qs0an65yc.execute-api.us-east-1.amazonaws.com',
+    'http://100.25.126.76',
+    'http://ec2-100-25-126-76.compute-1.amazonaws.com',
+    'http://52.5.41.59',
+]

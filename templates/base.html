@@ -118,8 +118,14 @@
                         </ul>
                     </li>
 
-                    <!-- Enlaces rápidos API y Admin (Solo para Administradores) -->
+                    <!-- Enlaces rápidos API, Veterinarios y Admin (Solo para Administradores) -->
                     {% if user.is_superuser or user.perfil.rol == 'ADMIN' %}
+                    <li class="nav-item">
+                        <a class="nav-link text-info fw-semibold {% if request.resolver_match.url_name == 'crear_veterinario' %}active{% endif %}"
+                            href="{% url 'usuarios:crear_veterinario' %}">
+                            <i class="fa-solid fa-user-doctor me-1"></i> + Veterinario
+                        </a>
+                    </li>
                     <li class="nav-item">
                         <a class="nav-link" href="/api/" target="_blank" title="API REST DRF">
                             <i class="fa-solid fa-code me-1"></i> API DRF
