@@ -134,6 +134,11 @@ DB_PORT=5432
 python manage.py migrate
 python manage.py seed_data
 ```
+Las fotos de las mascotas se asignan por raza desde `media/mascotas/razas/`.
+Usa el nombre de raza en minúsculas, separado por guiones y sin tildes; por ejemplo:
+`labrador-retriever.jpg`, `pastor-aleman.jpg`, `siames.jpg` y `comun-europeo.jpg`.
+Se aceptan archivos `.jpg`, `.jpeg`, `.png` y `.webp`. Como `media/` no se incluye
+en Git, coloca las imágenes en ese directorio en cada entorno donde ejecutes el seed.
 
 ### 6. Iniciar el servidor de desarrollo:
 ```bash

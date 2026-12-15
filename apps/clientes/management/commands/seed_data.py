@@ -1,6 +1,10 @@
+from django.conf import settings
+from django.core.files import File
 from django.core.management.base import BaseCommand
+from django.core.files.storage import default_storage
 from django.contrib.auth.models import User
 from django.utils import timezone
+from django.utils.text import slugify
 from datetime import date, time, timedelta
 
 from apps.usuarios.models import PerfilUsuario
@@ -12,6 +16,30 @@ from apps.recordatorios.models import TipoVacuna, RegistroVacunacion, Recordator
 
 class Command(BaseCommand):
     help = 'Puebla la base de datos con datos clínicos realistas para demostración y evaluación'
+
+    def _asignar_foto_por_raza(self, mascota):
+        if mascota.foto or not mascota.raza:
+            return False
+
+        slug_raza = slugify(mascota.raza.nombre)
+        directorio = settings.BASE_DIR / 'media' / 'mascotas' / 'razas'
+        extensiones = ('.jpg', '.jpeg', '.png', '.webp')
+
+        for extension in extensiones:
+            archivo = directorio / f'{slug_raza}{extension}'
+            if not archivo.is_file():
+                continue
+
+            nombre_storage = f'mascotas/razas/{archivo.name}'
+            if not default_storage.exists(nombre_storage):
+                with archivo.open('rb') as contenido:
+                    nombre_storage = default_storage.save(nombre_storage, File(contenido))
+
+            mascota.foto.name = nombre_storage
+            mascota.save(update_fields=['foto'])
+            return True
+
+        return False
 
     def handle(self, *args, **options):
         self.stdout.write(self.style.NOTICE("--- Iniciando Seed Data para PetCare ---"))
@@ -151,6 +179,7 @@ class Command(BaseCommand):
         ]
 
         mascotas = []
+        razas_sin_imagen = set()
         for tut, nom, esp, raz, sex, est, fnac, col, chip, peso, ale, pre in mascotas_data:
             m, _ = Mascota.objects.get_or_create(
                 numero_microchip=chip,
@@ -160,6 +189,17 @@ class Command(BaseCommand):
                     'peso_actual_kg': peso, 'alergias_conocidas': ale, 'condiciones_preexistentes': pre
                 }
             )
+            foto_asignada = self._asignar_foto_por_raza(m)
+            if foto_asignada:
+                self.stdout.write(f"Foto por raza asignada a '{m.nombre}'.")
+            elif not m.foto and raz and raz.nombre not in razas_sin_imagen:
+                self.stdout.write(self.style.WARNING(
+                    f"No se encontró foto para la raza '{raz.nombre}'. "
+                    f"Agrega media/mascotas/razas/{slugify(raz.nombre)}.jpg "
+                    "(también se aceptan .jpeg, .png y .webp)."
+                ))
+                razas_sin_imagen.add(raz.nombre)
+
             # Asegurar Ficha Clínica
             FichaClinica.objects.get_or_create(mascota=m)
             mascotas.append(m)
